@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}Tournaments — SportsConnect{% endblock %}
+
+{% block content %}
+<div class="row mb-4 align-items-center">
+    <div class="col-md-8">
+        <h2 class="fw-bold text-white"><i class="fa-solid fa-trophy text-warning me-2"></i> Sports Tournaments & Leagues</h2>
+        <p class="text-muted mb-0">Compete in Single Elimination Knockout brackets or Round Robin League championships.</p>
+    </div>
+    <div class="col-md-4 text-end">
+        {% if session.get('role') in ['tournament_organizer', 'admin'] %}
+            <a href="{{ url_for('tournament.create') }}" class="btn btn-sports-primary"><i class="fa-solid fa-plus me-1"></i> Host Tournament</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row g-4">
+    {% for t in tournaments %}
+    <div class="col-md-4">
+        <div class="glass-card p-3 d-flex flex-column h-100 position-relative">
+            <div class="position-absolute top-0 end-0 m-3">
+                <span class="badge bg-warning text-dark">{{ t.format|upper }}</span>
+            </div>
+
+            <h5 class="fw-bold text-white mb-1 pe-5">{{ t.title }}</h5>
+            <p class="text-info small mb-2"><i class="fa-solid fa-futbol me-1"></i> {{ t.sport.name }}</p>
+
+            <div class="bg-dark p-2 rounded mb-3 border border-secondary">
+                <div class="d-flex justify-content-between mb-1">
+                    <small class="text-muted">Organizer:</small>
+                    <small class="fw-bold text-light">{{ t.organizer.full_name }}</small>
+                </div>
+                <div class="d-flex justify-content-between mb-1">
+                    <small class="text-muted">Dates:</small>
+                    <small class="fw-bold text-light">{{ t.start_date }} to {{ t.end_date }}</small>
+                </div>
+                <div class="d-flex justify-content-between mb-1">
+                    <small class="text-muted">Teams Limit:</small>
+                    <small class="fw-bold text-warning">{{ t.teams|length }} / {{ t.max_teams }} Teams</small>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <small class="text-muted">Entry Fee:</small>
+                    <small class="fw-bold text-success">₹{{ t.entry_fee }}</small>
+                </div>
+            </div>
+
+            <a href="{{ url_for('tournament.bracket', tournament_id=t.tournament_id) }}" class="btn btn-outline-info w-100 mt-auto">View Fixtures & Standings</a>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="glass-card p-5 text-center text-muted">
+            <h4>No active tournaments hosted yet.</h4>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

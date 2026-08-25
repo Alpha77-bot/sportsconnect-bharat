@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Register — SportsConnect{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+    <div class="col-md-7">
+        <div class="glass-card p-4">
+            <h3 class="text-center mb-4 navbar-brand-gradient"><i class="fa-solid fa-user-plus"></i> Create Your Account</h3>
+            <form method="POST" action="{{ url_for('auth.register') }}">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label text-muted">Full Name</label>
+                        <input type="text" name="full_name" class="form-control bg-dark text-white border-secondary" placeholder="Rahul Sharma" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted">Email Address</label>
+                        <input type="email" name="email" class="form-control bg-dark text-white border-secondary" placeholder="rahul@example.com" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted">Password</label>
+                        <input type="password" name="password" class="form-control bg-dark text-white border-secondary" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted">Phone Number</label>
+                        <input type="text" name="phone_number" class="form-control bg-dark text-white border-secondary" placeholder="+91 9876543210">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted">Account Role</label>
+                        <select name="role" class="form-select bg-dark text-white border-secondary">
+                            <option value="player">Player</option>
+                            <option value="venue_owner">Venue Owner</option>
+                            <option value="tournament_organizer">Tournament Organizer</option>
+                            <option value="admin">Administrator</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted">Preferred Sport</label>
+                        <select name="preferred_sport_id" class="form-select bg-dark text-white border-secondary">
+                            {% for s in sports %}
+                                <option value="{{ s.sport_id }}">{{ s.name }} ({{ s.category }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-12">
+                        <label class="form-label text-muted">Skill Level</label>
+                        <select name="skill_level" class="form-select bg-dark text-white border-secondary">
+                            <option value="beginner">Beginner</option>
+                            <option value="intermediate" selected>Intermediate</option>
+                            <option value="advanced">Advanced</option>
+                            <option value="pro">Pro</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-sports-primary w-100 mt-4">Complete Registration</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

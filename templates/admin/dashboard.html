@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+{% block title %}Admin Platform Analytics — SportsConnect{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2 class="fw-bold text-white"><i class="fa-solid fa-shield-halved text-warning me-2"></i> Platform Administration & Demand Analytics</h2>
+        <p class="text-muted">High-level platform metrics, raw SQL demand aggregations, user role moderation, and booking revenue statistics.</p>
+    </div>
+</div>
+
+<!-- Platform High Level Stats -->
+<div class="row g-4 mb-4">
+    <div class="col-md-2">
+        <div class="glass-card p-3 text-center">
+            <h6 class="text-muted fs-7">Total Users</h6>
+            <h3 class="fw-bold text-primary mb-0">{{ stats.total_users }}</h3>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="glass-card p-3 text-center">
+            <h6 class="text-muted fs-7">Registered Players</h6>
+            <h3 class="fw-bold text-info mb-0">{{ stats.total_players }}</h3>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="glass-card p-3 text-center">
+            <h6 class="text-muted fs-7">Venues</h6>
+            <h3 class="fw-bold text-warning mb-0">{{ stats.total_venues }}</h3>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="glass-card p-3 text-center">
+            <h6 class="text-muted fs-7">Courts</h6>
+            <h3 class="fw-bold text-light mb-0">{{ stats.total_courts }}</h3>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="glass-card p-3 text-center">
+            <h6 class="text-muted fs-7">Bookings</h6>
+            <h3 class="fw-bold text-success mb-0">{{ stats.total_bookings }}</h3>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="glass-card p-3 text-center">
+            <h6 class="text-muted fs-7">Total Revenue</h6>
+            <h3 class="fw-bold text-success mb-0">₹{{ stats.total_revenue }}</h3>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js Visualizations -->
+<div class="row g-4 mb-4">
+    <div class="col-md-8">
+        <div class="glass-card p-4">
+            <h5 class="fw-bold text-white mb-3"><i class="fa-solid fa-chart-bar text-info me-2"></i> Booking & Demand Hourly Distribution</h5>
+            <div class="chart-container">
+                <canvas id="demandChartCanvas"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="glass-card p-4">
+            <h5 class="fw-bold text-white mb-3"><i class="fa-solid fa-pie-chart text-warning me-2"></i> Revenue by Sport</h5>
+            <div class="chart-container">
+                <canvas id="sportDoughnutCanvas"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Peak Booking Hours Matrix Table -->
+<div class="glass-card p-4 mb-4">
+    <h5 class="fw-bold text-white mb-3"><i class="fa-solid fa-fire text-danger me-2"></i> Hourly Peak Booking Demand Matrix</h5>
+    <div class="table-responsive">
+        <table class="table table-dark-custom">
+            <thead>
+                <tr>
+                    <th>Time Slot</th>
+                    <th>Bookings Count</th>
+                    <th>Demand Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in demand.hourly_demand %}
+                <tr>
+                    <td class="fw-bold text-white">{{ item.time_slot }}</td>
+                    <td>{{ item.bookings_count }} Bookings</td>
+                    <td>
+                        {% if item.demand_level == 'HIGH DEMAND' %}
+                            <span class="badge badge-demand-high">HIGH DEMAND</span>
+                        {% elif item.demand_level == 'MEDIUM DEMAND' %}
+                            <span class="badge badge-demand-medium">MEDIUM DEMAND</span>
+                        {% else %}
+                            <span class="badge badge-demand-low">LOW DEMAND</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="3" class="text-muted">No booking records logged yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- User Management Table -->
+<div class="glass-card p-4">
+    <h5 class="fw-bold text-white mb-3"><i class="fa-solid fa-users-gear text-primary me-2"></i> Recent Platform Users</h5>
+    <div class="table-responsive">
+        <table class="table table-dark-custom align-middle">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Joined Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td class="fw-bold text-info">#{{ u.user_id }}</td>
+                    <td class="fw-bold text-white">{{ u.full_name }}</td>
+                    <td>{{ u.email }}</td>
+                    <td><span class="badge bg-secondary text-capitalize">{{ u.role }}</span></td>
+                    <td class="text-muted small">{{ u.created_at.strftime('%Y-%m-%d') }}</td>
+                    <td>
+                        {% if u.role != 'admin' %}
+                        <form method="POST" action="{{ url_for('admin.delete_user', user_id=u.user_id) }}" onsubmit="return confirm('Delete user account?');">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                        </form>
+                        {% else %}
+                        <span class="text-muted fs-7">Admin</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const demandData = {{ demand.hourly_demand | tojson }};
+        const sportData = {{ demand.sport_distribution | tojson }};
+        renderBookingDemandChart('demandChartCanvas', demandData);
+        renderSportDistributionChart('sportDoughnutCanvas', sportData);
+    });
+</script>
+{% endblock %}

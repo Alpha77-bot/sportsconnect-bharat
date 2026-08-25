@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Smart Player Matching — SportsConnect{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h2 class="fw-bold text-white"><i class="fa-solid fa-wand-magic-sparkles text-info me-2"></i> Smart Player Matching Algorithm</h2>
+        <p class="text-muted">Calculated using a 6-factor weighted compatibility score (Skill 35%, Time 25%, Proximity 15%, Sport 10%, Style 10%, Rating 5%).</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <form method="GET" action="{{ url_for('player.matching') }}" class="d-flex gap-2">
+            <select name="sport_id" class="form-select bg-dark text-white border-secondary" onchange="this.form.submit()">
+                {% for s in sports %}
+                    <option value="{{ s.sport_id }}" {% if selected_sport_id == s.sport_id %}selected{% endif %}>Filter Sport: {{ s.name }}</option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+</div>
+
+<div class="row g-4">
+    {% for item in matches %}
+    <div class="col-md-4">
+        <div class="glass-card p-3 position-relative">
+            <div class="position-absolute top-0 end-0 m-3">
+                <span class="badge badge-match fs-6">{{ item.match_score }}% Match</span>
+            </div>
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="bg-primary text-white rounded-circle p-3 fs-3"><i class="fa-solid fa-user-astronaut"></i></div>
+                <div>
+                    <h5 class="fw-bold mb-0 text-white">{{ item.player.user_name }}</h5>
+                    <small class="text-muted">{{ item.player.location_name }} ({{ item.distance_km }} km away)</small>
+                </div>
+            </div>
+
+            <div class="bg-dark p-2 rounded mb-3 border border-secondary">
+                <div class="d-flex justify-content-between mb-1">
+                    <small class="text-muted">Sport:</small>
+                    <small class="fw-bold text-info">{{ item.player.sport_name }}</small>
+                </div>
+                <div class="d-flex justify-content-between mb-1">
+                    <small class="text-muted">Skill Level:</small>
+                    <small class="fw-bold text-capitalize text-warning">{{ item.player.skill_level }}</small>
+                </div>
+                <div class="d-flex justify-content-between mb-1">
+                    <small class="text-muted">Position / Style:</small>
+                    <small class="fw-bold text-light">{{ item.player.playing_position }} ({{ item.player.playing_style }})</small>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <small class="text-muted">Available Slot:</small>
+                    <small class="fw-bold text-success">{{ item.player.avail_start_time }} - {{ item.player.avail_end_time }}</small>
+                </div>
+            </div>
+
+            <div class="progress mb-2" style="height: 6px;">
+                <div class="progress-bar bg-info" style="width: {{ item.match_score }}%;"></div>
+            </div>
+            <div class="d-flex justify-content-between text-muted fs-7 mb-3">
+                <span>Rating: ⭐ {{ item.player.overall_rating }}</span>
+                <span>Win Rate: {{ item.player.win_rate }}%</span>
+            </div>
+
+            <a href="mailto:player@sportsconnect.local" class="btn btn-outline-light btn-sm w-100"><i class="fa-solid fa-paper-plane me-1"></i> Send Match Invite</a>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="glass-card p-5 text-center text-muted">
+            <h4>No player profiles available for matching yet.</h4>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

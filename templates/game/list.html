@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}Community Sports Games — SportsConnect{% endblock %}
+
+{% block content %}
+<div class="row mb-4 align-items-center">
+    <div class="col-md-7">
+        <h2 class="fw-bold text-white"><i class="fa-solid fa-people-group text-success me-2"></i> Open Community Games</h2>
+        <p class="text-muted mb-0">Join local pickup games, find teammates, or create your own match.</p>
+    </div>
+    <div class="col-md-5 text-end d-flex gap-2 justify-content-end">
+        <form method="GET" action="{{ url_for('game.list_games') }}">
+            <select name="sport_id" class="form-select bg-dark text-white border-secondary" onchange="this.form.submit()">
+                <option value="">All Sports</option>
+                {% for s in sports %}
+                    <option value="{{ s.sport_id }}" {% if selected_sport_id == s.sport_id %}selected{% endif %}>{{ s.name }}</option>
+                {% endfor %}
+            </select>
+        </form>
+        {% if session.get('user_id') %}
+            <a href="{{ url_for('game.create') }}" class="btn btn-sports-primary text-nowrap"><i class="fa-solid fa-plus me-1"></i> Host Game</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row g-4">
+    {% for g in games %}
+    <div class="col-md-4">
+        <div class="glass-card p-3 d-flex flex-column h-100 position-relative">
+            <div class="position-absolute top-0 end-0 m-3">
+                {% if g.status == 'open' %}
+                    <span class="badge bg-success">OPEN</span>
+                {% elif g.status == 'filled' %}
+                    <span class="badge bg-warning text-dark">FILLED</span>
+                {% else %}
+                    <span class="badge bg-secondary">{{ g.status|upper }}</span>
+                {% endif %}
+            </div>
+
+            <h5 class="fw-bold text-white mb-1 pe-5">{{ g.title }}</h5>
+            <p class="text-info small mb-2"><i class="fa-solid fa-trophy me-1"></i> {{ g.sport.name }}</p>
+
+            <div class="bg-dark p-2 rounded mb-3 border border-secondary">
+                <div class="d-flex justify-content-between mb-1">
+                    <small class="text-muted">Host:</small>
+                    <small class="fw-bold text-light">{{ g.creator.full_name }}</small>
+                </div>
+                <div class="d-flex justify-content-between mb-1">
+                    <small class="text-muted">Venue:</small>
+                    <small class="fw-bold text-light">{{ g.venue.name if g.venue else 'Custom Ground' }}</small>
+                </div>
+                <div class="d-flex justify-content-between mb-1">
+                    <small class="text-muted">Schedule:</small>
+                    <small class="fw-bold text-warning">{{ g.game_date }} ({{ g.start_time }} - {{ g.end_time }})</small>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <small class="text-muted">Min Skill Required:</small>
+                    <small class="fw-bold text-capitalize text-info">{{ g.min_skill_level }}</small>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="text-muted small">Players Joined:</span>
+                <span class="fw-bold text-white">{{ g.game_players|length }} / {{ g.required_players }}</span>
+            </div>
+            <div class="progress mb-3" style="height: 8px;">
+                <div class="progress-bar bg-primary" style="width: {{ (g.game_players|length / g.required_players * 100)|round }}%;"></div>
+            </div>
+
+            <a href="{{ url_for('game.detail', game_id=g.game_id) }}" class="btn btn-outline-info w-100 mt-auto">View Game & Join</a>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="glass-card p-5 text-center text-muted">
+            <h4>No games hosted yet. Host a game to invite players!</h4>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

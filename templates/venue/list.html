@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Sports Venues & Arenas — SportsConnect{% endblock %}
+
+{% block content %}
+<div class="row mb-4 align-items-center">
+    <div class="col-md-7">
+        <h2 class="fw-bold text-white"><i class="fa-solid fa-map-location-dot text-primary me-2"></i> Find Nearby Sports Venues</h2>
+        <p class="text-muted mb-0">Discover courts, grounds, and sports hubs around you with rule-based smart recommendations.</p>
+    </div>
+    <div class="col-md-5 text-end">
+        <form method="GET" action="{{ url_for('venue.list_venues') }}" class="d-flex gap-2">
+            <select name="sport_id" class="form-select bg-dark text-white border-secondary" onchange="this.form.submit()">
+                <option value="">All Sports</option>
+                {% for s in sports %}
+                    <option value="{{ s.sport_id }}" {% if selected_sport_id == s.sport_id %}selected{% endif %}>{{ s.name }}</option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+</div>
+
+<!-- Leaflet Map Container -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div id="leaflet-map"></div>
+    </div>
+</div>
+
+<!-- Recommended Venues Grid -->
+<h4 class="fw-bold text-info mb-3"><i class="fa-solid fa-thumbs-up me-2"></i> Smart Recommended Venues</h4>
+<div class="row g-4">
+    {% for rec in recommendations %}
+    {% set v = rec.venue %}
+    <div class="col-md-4">
+        <div class="glass-card p-3 d-flex flex-column h-100 position-relative">
+            <div class="position-absolute top-0 end-0 m-3">
+                <span class="badge badge-match fs-6">{{ rec.recommendation_score }}% Rec</span>
+            </div>
+            <h5 class="fw-bold text-white mb-1 pe-5">{{ v.name }}</h5>
+            <p class="text-muted small mb-2"><i class="fa-solid fa-location-dot text-danger me-1"></i> {{ v.address }} ({{ rec.distance_km }} km away)</p>
+
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <span class="badge bg-warning text-dark"><i class="fa-solid fa-star"></i> {{ v.base_rating }}</span>
+                <span class="badge bg-secondary">{{ v.total_courts }} Courts</span>
+                <span class="badge bg-success">₹{{ rec.avg_hourly_price }}/hr avg</span>
+            </div>
+
+            <p class="text-secondary small mb-3 flex-grow-1">{{ v.description[:90] }}...</p>
+
+            <div class="mb-3">
+                {% for f in v.facilities %}
+                    <span class="badge bg-dark border border-secondary text-muted me-1 mb-1">{{ f }}</span>
+                {% endfor %}
+            </div>
+
+            <a href="{{ url_for('venue.detail', venue_id=v.venue_id) }}" class="btn btn-sports-primary w-100 mt-auto"><i class="fa-solid fa-calendar-plus me-1"></i> View Courts & Book</a>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="glass-card p-5 text-center text-muted">
+            <h4>No venues found matching criteria.</h4>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const venuesData = {{ recommendations | tojson }};
+        initVenueMap('leaflet-map', venuesData);
+    });
+</script>
+{% endblock %}

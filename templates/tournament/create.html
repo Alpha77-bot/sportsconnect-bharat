@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Create Tournament — SportsConnect{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="glass-card p-4">
+            <h3 class="fw-bold text-white mb-4"><i class="fa-solid fa-trophy text-warning me-2"></i> Host a New Tournament</h3>
+            <form method="POST" action="{{ url_for('tournament.create') }}">
+                <div class="mb-3">
+                    <label class="form-label text-muted">Tournament Title</label>
+                    <input type="text" name="title" class="form-control bg-dark text-white border-secondary" placeholder="e.g. Bangalore Inter-Club Badminton Championship" required>
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label text-muted">Sport</label>
+                        <select name="sport_id" class="form-select bg-dark text-white border-secondary" required>
+                            {% for s in sports %}
+                                <option value="{{ s.sport_id }}">{{ s.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted">Tournament Format</label>
+                        <select name="format" class="form-select bg-dark text-white border-secondary" required>
+                            <option value="knockout" selected>Single Elimination Knockout</option>
+                            <option value="round_robin">Round Robin League</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted">Start Date</label>
+                        <input type="date" name="start_date" class="form-control bg-dark text-white border-secondary" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted">End Date</label>
+                        <input type="date" name="end_date" class="form-control bg-dark text-white border-secondary" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted">Max Capacity Teams</label>
+                        <input type="number" name="max_teams" value="8" class="form-control bg-dark text-white border-secondary" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted">Entry Fee (₹)</label>
+                        <input type="number" name="entry_fee" value="1500" class="form-control bg-dark text-white border-secondary" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-sports-primary w-100 mt-3">Create & Publish Tournament</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

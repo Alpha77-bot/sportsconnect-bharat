@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block title %}{{ venue.name }} — SportsConnect{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <div class="glass-card p-4">
+            <h2 class="fw-bold text-white mb-2">{{ venue.name }}</h2>
+            <p class="text-muted"><i class="fa-solid fa-location-dot text-danger me-1"></i> {{ venue.address }}, {{ venue.city }}</p>
+            <p class="text-light mb-3">{{ venue.description }}</p>
+
+            <div class="d-flex gap-3 mb-4">
+                <span class="badge bg-warning text-dark fs-6"><i class="fa-solid fa-star me-1"></i> {{ venue.base_rating }} / 5.0 Rating</span>
+                <span class="badge bg-info text-dark fs-6"><i class="fa-solid fa-phone me-1"></i> {{ venue.contact_phone or 'N/A' }}</span>
+            </div>
+
+            <h5 class="fw-bold text-info mb-3"><i class="fa-solid fa-layer-group me-2"></i> Facilities & Amenities</h5>
+            <div>
+                {% for f in venue.facilities.split(',') %}
+                    <span class="badge bg-dark border border-secondary text-light p-2 me-2 mb-2"><i class="fa-solid fa-check text-success me-1"></i> {{ f.strip() }}</span>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="glass-card p-4 text-center">
+            <h5 class="fw-bold text-white mb-3"><i class="fa-solid fa-clock me-1"></i> Operating Hours</h5>
+            <p class="text-success fw-bold fs-5 mb-1">Open Daily</p>
+            <p class="text-muted mb-3">6:00 AM – 11:00 PM</p>
+            <hr class="border-secondary">
+            <h6 class="text-muted mb-2">Location Coordinates</h6>
+            <small class="text-secondary">Lat: {{ venue.latitude }} | Lon: {{ venue.longitude }}</small>
+        </div>
+    </div>
+</div>
+
+<!-- Courts List -->
+<h4 class="fw-bold text-white mb-3"><i class="fa-solid fa-table-tennis-paddle-ball text-warning me-2"></i> Available Courts & Grounds</h4>
+<div class="row g-4 mb-4">
+    {% for court in courts %}
+    <div class="col-md-4">
+        <div class="glass-card p-3">
+            <h5 class="fw-bold text-white mb-1">{{ court.court_name }}</h5>
+            <p class="text-info mb-2"><i class="fa-solid fa-trophy me-1"></i> {{ court.sport.name }}</p>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="fs-5 fw-bold text-success">₹{{ court.hourly_rate }} / hr</span>
+                <span class="badge bg-success">Active</span>
+            </div>
+            <a href="{{ url_for('booking.book_court', court_id=court.court_id) }}" class="btn btn-sports-primary w-100">
+                <i class="fa-solid fa-calendar-check me-1"></i> Select Time Slot
+            </a>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <p class="text-muted">No courts registered under this venue yet.</p>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Reviews Section -->
+<div class="row">
+    <div class="col-md-7 mb-4">
+        <div class="glass-card p-4">
+            <h5 class="fw-bold text-white mb-3"><i class="fa-solid fa-star text-warning me-2"></i> Customer Reviews ({{ reviews|length }})</h5>
+            {% for r in reviews %}
+            <div class="border-bottom border-secondary py-2">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <strong class="text-info">{{ r.user.full_name }}</strong>
+                    <span class="badge bg-warning text-dark">⭐ {{ r.rating }} / 5</span>
+                </div>
+                <p class="text-muted small mb-1">{{ r.review_text }}</p>
+                <small class="text-secondary fs-7">{{ r.created_at.strftime('%Y-%m-%d') }}</small>
+            </div>
+            {% else %}
+            <p class="text-muted">No reviews yet. Be the first to leave a review!</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% if session.get('user_id') %}
+    <div class="col-md-5">
+        <div class="glass-card p-4">
+            <h5 class="fw-bold text-white mb-3"><i class="fa-solid fa-pen me-2"></i> Write a Review</h5>
+            <form method="POST" action="{{ url_for('venue.add_review', venue_id=venue.venue_id) }}">
+                <div class="mb-3">
+                    <label class="form-label text-muted">Rating (1 to 5 Stars)</label>
+                    <select name="rating" class="form-select bg-dark text-white border-secondary">
+                        <option value="5" selected>5 Stars - Excellent</option>
+                        <option value="4">4 Stars - Good</option>
+                        <option value="3">3 Stars - Average</option>
+                        <option value="2">2 Stars - Poor</option>
+                        <option value="1">1 Star - Terrible</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-muted">Review</label>
+                    <textarea name="review_text" rows="3" class="form-control bg-dark text-white border-secondary" placeholder="Share your venue experience..." required></textarea>
+                </div>
+                <button type="submit" class="btn btn-sports-primary w-100">Submit Review</button>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

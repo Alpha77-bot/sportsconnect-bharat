@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Login — SportsConnect{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-5">
+    <div class="col-md-5">
+        <div class="glass-card p-4">
+            <h3 class="text-center mb-4 navbar-brand-gradient"><i class="fa-solid fa-right-to-bracket"></i> Player & User Login</h3>
+            <form method="POST" action="{{ url_for('auth.login') }}">
+                <div class="mb-3">
+                    <label class="form-label text-muted">Email Address</label>
+                    <input type="email" name="email" class="form-control bg-dark text-white border-secondary" placeholder="e.g. rahul@example.com" required>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label text-muted">Password</label>
+                    <input type="password" name="password" class="form-control bg-dark text-white border-secondary" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn btn-sports-primary w-100 mb-3">Log In</button>
+                <div class="text-center text-muted">
+                    Don't have an account? <a href="{{ url_for('auth.register') }}" class="text-info">Register here</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
